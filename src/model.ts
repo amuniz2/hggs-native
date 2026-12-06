@@ -3,14 +3,14 @@ export type Location = { storeId: number; aisle: string; section: string };
 export type Item = {
   id: number; name: string; description: string; units: string;
   defaultQuantity: number; quantityNeeded: number; need: boolean; inCart: boolean;
-  locations: Location[]; barcode?: string; photoUri?: string;
+  locations: Location[]; barcode?: string; photoUri?: string, default: boolean;
 };
 export type Pantry = { items: Item[]; stores: Store[]; activeStoreId: number | null };
 export const emptyPantry: Pantry = { items: [], stores: [], activeStoreId: null };
 
 export const blankItem = (): Item => ({
   id: 0, name: '', description: '', units: '', defaultQuantity: 1, quantityNeeded: 1,
-  need: true, inCart: false, locations: []
+  need: true, inCart: false, default: false, locations: []
 });
 
 export function nextId(rows: { id: number }[]) {
@@ -62,7 +62,7 @@ export function shoppingGroups(state: Pantry, query = ''): ShoppingGroup[] {
   const groups = new Map<string, ShoppingGroup>();
   const storeId = state.activeStoreId;
   for (const item of sortByName(state.items)) {
-    if (!item.need || !matches(item, query)) continue;
+    if (!item.need || item.inCart || !matches(item, query)) continue;
     const locations = storeId === null ? [] : item.locations.filter(location => location.storeId === storeId);
     if (storeId !== null && !locations.length) continue;
     for (const location of locations.length ? locations : [undefined]) {
